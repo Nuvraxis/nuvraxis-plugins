@@ -11,7 +11,7 @@ This is the template's `apps/__APP__/Dockerfile`, byte for byte (`__APP__` is re
 # Run:                       docker run --rm -p 3000:3000 __APP__
 
 # Node: exact version (matches .node-version) pinned by multi-arch index digest.
-ARG NODE_IMAGE=node:26.12.0-alpine3.24@sha256:6f08a523443ddedf52941874c203475b0ad503e859ad70cb26ab8be9a517dbd5
+ARG NODE_IMAGE=node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 
 # ---- base: Node + pnpm (standalone binary, checksum-verified; no npm, no Corepack) ----
 FROM ${NODE_IMAGE} AS base
