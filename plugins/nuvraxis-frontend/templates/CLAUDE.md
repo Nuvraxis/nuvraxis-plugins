@@ -10,7 +10,9 @@ Next.js 16 app in a pnpm + Turborepo monorepo, built on nuvui, shipped as a Dock
 - **SCSS is BEM + nuvui tokens, linted by stylelint.** One block per file beside its component, global (not `.module.scss`), `@use` never `@import`, every color a token, no `!important`, never select a `nuv-` class.
 - **This app uses nuvui. Read it before writing any UI** (see below). Change a component's look by prop → `--nuv-*` variable → token. Blocks: `pnpm dlx shadcn@latest add https://nuvui.nuvraxis.com/r/<name>.json`.
 - **Server Components by default.** `"use client"` only on the leaf that needs state, effects or handlers.
+- **Sign-in is Next-Identity Server through `nextidp`.** No login form, password handling or auth library of the app's own.
 - **Every Server Action and route handler** authenticates, validates input with valibot, and authorises against the resource itself.
+- **Other APIs are called from the server with `fast-http-client`**: one client per API in `src/server/clients/`.
 - **Config:** `NEXT_PUBLIC_*` is baked in at build and identical in every environment. Everything per-environment is a runtime env var read on the server through `src/env.ts`.
 
 ## Before writing any UI: read nuvui first
@@ -67,6 +69,8 @@ Release ritual: merge to main → wait for `main.yaml` to go green → `git tag 
 | `.ts`/`.tsx` types, tsconfig, validation | `nuvraxis-frontend:typescript-production` |
 | Pages, data, caching, actions, env | `nuvraxis-frontend:nextjs-production` |
 | Auth, cookies, CSP, headers, redirects | `nuvraxis-frontend:nextjs-security` |
+| Sign-in, sessions, API and service tokens, `src/auth.ts` | `nuvraxis-frontend:next-identity-server` |
+| Calling other HTTP APIs | `nuvraxis-frontend:fast-http-client` |
 | `biome.json`, lint/format errors | `nuvraxis-frontend:biome` |
 | `.scss` | `nuvraxis-frontend:scss-bem` |
 | Workspace, catalog, `turbo.json` | `nuvraxis-frontend:pnpm-turborepo` (engine details: `turborepo`) |

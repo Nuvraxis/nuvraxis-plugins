@@ -14,7 +14,7 @@
 | `"use cache: private"` | Browser memory only, never a server cache in production | Yes | Per-user data you want reused on client navigation |
 | `"use cache: remote"` | `cacheHandlers.remote` (Redis etc.) | No | Shared data that must be shared across replicas |
 
-None of them survive a deploy: the key includes the build id.
+`"use cache"` and `"use cache: private"` entries don't survive a deploy: the key includes the build id. Since 16.5, `"use cache: remote"` entries do, when the function, everything it imports and the environment values it reads are unchanged. A dynamic `process.env` read, such as `env()` parsing the whole of `process.env`, keeps that function's key per deployment. To reuse its entries across deploys, read `process.env.NAME` directly inside it.
 
 ## Where to put the directive
 

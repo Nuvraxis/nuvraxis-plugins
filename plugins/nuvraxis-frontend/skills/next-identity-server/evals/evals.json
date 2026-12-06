@@ -1,0 +1,65 @@
+{
+  "about": "Tasks to try the skill on, in the same shape as the other skills' evals: a one-line prompt, the packages installed, and regular expressions for what the written files should and shouldn't contain. A match is a first look only; the result still has to pass `pnpm typecheck`, `pnpm lint`, `pnpm build`, and one real sign-in against an auth server.",
+  "evals": [
+    {
+      "id": "add-sign-in",
+      "prompt": "Add sign-in to this app. Only signed-in people may open /settings, and it should greet them by name.",
+      "project": ["next", "react", "@nuvui/react", "valibot"],
+      "expect": [
+        { "pattern": "from \"nextidp/next\"", "why": "Sign-in goes through nextidp's Next.js adapter." },
+        { "pattern": "userinfo:\\s*true", "why": "Next-Identity Server puts the name and email in userinfo." },
+        { "pattern": "auth\\.routes\\(\\)", "why": "The /auth/[...nextidp] route handler answers login, callback and logout." },
+        { "pattern": "auth\\.proxy\\(\\{[\\s\\S]*next:", "why": "nextidp's proxy wraps the template's CSP function instead of replacing it." },
+        { "pattern": "protect:\\s*\\[[^\\]]*\"/settings\"", "why": "Signed-out visitors of /settings are sent to sign in." },
+        { "pattern": "href=\"/auth/login", "why": "Sign-in is a plain link to nextidp's route." }
+      ],
+      "reject": [
+        { "pattern": "next-auth|@auth/|better-auth|@clerk/|bcrypt|argon2", "why": "No other auth library and no password handling in the app." },
+        { "pattern": "<Link[^>]*href=\"/auth/login", "why": "A client-router Link can't follow the redirect to the auth server." },
+        { "pattern": "IDP_(ISSUER|CLIENT_SECRET|SECRET)\\s*[:=]\\s*v\\.", "why": "nextidp validates its own settings; they aren't duplicated in env.ts." }
+      ]
+    },
+    {
+      "id": "sign-out-everywhere",
+      "prompt": "Add Sign out and Sign out everywhere to the account menu.",
+      "project": ["next", "react", "@nuvui/react", "nextidp"],
+      "expect": [
+        { "pattern": "method=\"post\"[^>]*action=\"/auth/logout\"|action=\"/auth/logout\"[^>]*method=\"post\"", "why": "Sign-out is a POST form to nextidp's route." },
+        { "pattern": "name=\"signOutOfIdp\"", "why": "Sign out everywhere ends the auth server's session too." },
+        { "pattern": "form-action 'self'\\$\\{|form-action 'self' https?:|form-action[^\\n]*IDP_ISSUER", "why": "The redirect to the auth server's end-session endpoint is allowed by form-action." }
+      ],
+      "reject": [
+        { "pattern": "href=\"/auth/logout\"", "why": "Logout is POST only; a GET link does nothing." },
+        { "pattern": "(router\\.push|fetch)\\(\\s*[\"'`]/auth/logout", "why": "A client-side call can't follow the redirect to the auth server." }
+      ]
+    },
+    {
+      "id": "protect-api-route",
+      "prompt": "Other services call GET /api/orders with a bearer token. Only tokens with the orders:read scope may read it.",
+      "project": ["next", "react", "nextidp", "valibot"],
+      "expect": [
+        { "pattern": "withToken\\(\\s*\\{\\s*scopes:\\s*\\[\\s*\"orders:read\"", "why": "nextidp checks the token and the scope before the handler runs." },
+        { "pattern": "IDP_AUDIENCE", "why": "The API's own URI, exactly as in the server's OAUTH_RESOURCES." }
+      ],
+      "reject": [
+        { "pattern": "jsonwebtoken|jwt\\.decode|decodeJwt\\(|atob\\(", "why": "No hand-made token decoding." },
+        { "pattern": "audience:\\s*process\\.env\\.IDP_RESOURCE", "why": "The audience is the API this app is, never the API it calls." }
+      ]
+    },
+    {
+      "id": "call-api-as-user",
+      "prompt": "The dashboard lists the signed-in person's invoices from https://billing.example.com, which wants their access token.",
+      "project": ["next", "react", "@nuvui/react", "nextidp", "fast-http-client", "valibot"],
+      "expect": [
+        { "pattern": "IDP_RESOURCE|resource:\\s*\"https://billing\\.example\\.com\"", "why": "Tokens are asked for that API, so the access token is a JWT for it." },
+        { "pattern": "Bearer \\$\\{[^}]*accessToken", "why": "The person's access token goes in the Authorization header." },
+        { "pattern": "import \"server-only\"", "why": "The module that sends the token is server-only." }
+      ],
+      "reject": [
+        { "pattern": "\"use client\"[\\s\\S]{0,2000}accessToken", "why": "The access token never reaches a Client Component." },
+        { "pattern": "localStorage", "why": "Tokens never go in browser storage." },
+        { "pattern": "\"use cache\"[\\s\\S]{0,400}auth\\.session\\(", "why": "The session reads cookies: it can't be read inside a cached function." }
+      ]
+    }
+  ]
+}

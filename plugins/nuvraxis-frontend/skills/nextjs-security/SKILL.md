@@ -1,7 +1,7 @@
 ---
 name: nextjs-security
 description: >-
-  Security rules for Next.js 16 App Router apps — authentication and authorisation in every Server Action and route handler, session cookies, nonce-based Content Security Policy in proxy.ts (with nuvui's requirements), security headers, server-only and secret handling, CSRF/origin checks, open redirects, SSRF, rate limiting and dependency hygiene. Use when writing or reviewing "use server" files, route.ts handlers, proxy.ts, auth/session code, cookies, redirects, fetches to user-supplied URLs, next.config headers(), or when asked for a security review of a Next.js app.
+  Security rules for Next.js 16 App Router apps — authentication and authorisation in every Server Action and route handler, sessions from Next-Identity Server through nextidp, nonce-based Content Security Policy in proxy.ts (with nuvui's requirements), security headers, server-only and secret handling, CSRF/origin checks, open redirects, SSRF, rate limiting and dependency hygiene. Use when writing or reviewing "use server" files, route.ts handlers, proxy.ts, auth/session code, cookies, redirects, fetches to user-supplied URLs, next.config headers(), or when asked for a security review of a Next.js app.
 when_to_use: >-
   "add login", "protect this page", "is this action safe", "add CSP", "security headers", "review for security", "store the token", "redirect back after login", "fetch this URL for the user".
 ---
@@ -17,7 +17,7 @@ Use whenever code crosses a trust boundary in a Next.js app: a Server Action, a 
    Every action does, in this order: authenticate → validate input (valibot) → authorise against the specific resource → mutate → `updateTag`. See `nextjs-production` rule 6 for the code shape.
 
 2. **Authorise in the data access layer, not in the page or in `proxy.ts`.**
-   `proxy.ts` may redirect anonymous users to `/login` as a convenience (an optimistic cookie-presence check), but it runs only for matched paths and skips Server Action internals, so it is never the check. Put `requireSession()` and `assertCan(session, action, resource)` inside the `server-only` functions in `src/server/` that read and write data; pages and actions call those. Patterns: [references/auth-patterns.md](references/auth-patterns.md).
+   Sign-in itself is Next-Identity Server through nextidp (`next-identity-server`); the app never builds its own login. `auth.proxy({ protect })` in `proxy.ts` may send signed-out visitors to sign in as a convenience, but it runs only for matched paths and skips Server Action internals, so it is never the check. Put `requireSession()` (wrapping `auth.session()`) and `assertCan(session, action, resource)` inside the `server-only` functions in `src/server/` that read and write data; pages and actions call those. Patterns: [references/auth-patterns.md](references/auth-patterns.md).
    ```ts
    // Wrong: authorisation lives in the page; the action is open
    export default async function Page() { if (!(await isAdmin())) redirect("/"); … }
@@ -31,18 +31,18 @@ Use whenever code crosses a trust boundary in a Next.js app: a Server Action, a 
    }
    ```
 
-3. **Sessions live in `httpOnly`, `secure`, `SameSite=Lax` cookies named with the `__Host-` prefix. Never in `localStorage`.**
-   Why: anything readable by JavaScript is stolen by the first XSS; `__Host-` forbids `Domain` and requires `Path=/` and `Secure`, so a sibling subdomain can't overwrite it.
+3. **Sessions live in nextidp's encrypted `__Host-` cookie. Never in `localStorage`, never in a Client Component.**
+   nextidp sets `__Host-nextidp.session`: `httpOnly`, `Secure`, `SameSite=Lax`, encrypted with `IDP_SECRET`, holding the tokens. Anything readable by JavaScript is stolen by the first XSS. `__Host-` forbids `Domain` and requires `Path=/` and `Secure`, so a sibling subdomain can't overwrite it. Don't set session cookies of your own. Pass the access token only from server code to APIs. Any other cookie the app sets for something sensitive follows the same shape:
    ```ts
-   (await cookies()).set("__Host-session", token, {
+   (await cookies()).set("__Host-<name>", value, {
      httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8,
    });
    ```
-   Store an opaque session id (server-side lookup) or a signed, short-lived token. Rotate it on login and privilege change; delete it server-side on logout.
+   For sign-out that must take effect at once (a disabled account, "sign out everywhere", a stolen cookie), give nextidp a session store with back-channel logout (`next-identity-server` rule 15).
 
 4. **Send a nonce-based CSP from `proxy.ts`. The template's file is the reference; keep nuvui's two allowances.**
    `script-src 'self' 'nonce-…' 'strict-dynamic'` with a fresh nonce per request; Next reads it from the request's CSP header and stamps its own scripts. nuvui needs `style-src-attr 'unsafe-inline'` (components set `style` attributes during SSR) and passes the nonce to the components that write `<style>` elements: `ScrollArea`, and `CodeEditor` and `DiffEditor` from `@nuvui/editor/code` (`nonce={nonce}` on each). Never add `'unsafe-inline'` to `script-src` or `style-src`, and never `'unsafe-eval'` outside development. That includes `@nuvui/3d` with KTX2 textures, whose transcoder needs `'unsafe-eval'`: export the model with Meshopt instead, which needs only `'wasm-unsafe-eval'` ([references/csp.md](references/csp.md) says where it goes and why per-route policies don't work).
-   Nonces require per-request rendering, which is why the root layout has `export const instant = false` (see `nextjs-production` rule 15). The full policy, line by line: [references/csp.md](references/csp.md).
+   Nonces require per-request rendering, which is why the root layout has `export const instant = false` (see `nextjs-production` rule 15). With sign-in, nextidp's `auth.proxy({ next })` wraps this CSP function, and `form-action` names the auth server's origin, for "Sign out everywhere". The full policy, line by line: [references/csp.md](references/csp.md).
 
 5. **Set the static security headers in `next.config.ts` `headers()` and turn off `x-powered-by`.**
    `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying what the app doesn't use, `Cross-Origin-Opener-Policy: same-origin`; `poweredByHeader: false`. Clickjacking is covered by the CSP's `frame-ancestors 'none'`. The template has them.
@@ -59,7 +59,7 @@ Use whenever code crosses a trust boundary in a Next.js app: a Server Action, a 
    Server Actions already compare `Origin` with `Host` and reject mismatches; leave `experimental.serverActions.allowedOrigins` unset unless a known reverse proxy rewrites the host. Route handlers get no such check: for `POST`/`PUT`/`PATCH`/`DELETE` with cookie auth, reject requests whose `Origin` isn't the app's own (helper in `auth-patterns.md`). Never mutate on `GET`.
 
 9. **Only redirect to relative paths you've validated.**
-   `?next=` / `?returnTo=` values must start with a single `/` and not `//` or `/\`; otherwise fall back to `/`. Never `redirect(searchParams.next)` raw.
+   nextidp checks the `returnTo` of `/auth/login` itself. Any other `?next=` / `?returnTo=` value must start with a single `/` and not `//` or `/\`; otherwise fall back to `/`. Never `redirect(searchParams.next)` raw.
    ```ts
    export function safeRedirectPath(value: unknown): string {
      return typeof value === "string" && /^\/(?![/\\])/.test(value) ? value : "/";
@@ -104,6 +104,7 @@ Then a manual pass: for each `"use server"` export and each `route.ts` method, c
 - https://nextjs.org/docs/app/api-reference/config/next-config-js/headers
 - https://nextjs.org/docs/app/api-reference/config/next-config-js/taint
 - https://nuvui.nuvraxis.com/docs/content-security-policy (vendored: `nuvui/reference/content-security-policy.md`)
+- https://github.com/sajanv88/next-identity-server/tree/main/packages/nextidp (sessions, routes, proxy)
 - https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#cookie_prefixes
 - https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
 - https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html

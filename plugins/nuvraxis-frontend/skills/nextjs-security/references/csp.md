@@ -27,7 +27,7 @@ frame-ancestors 'none'
 | `img-src blob: data:` | `blob:` for nuvui previews and QR/barcode PNG export; `data:` for small inline images and `next/image` blur placeholders. |
 | `worker-src blob:` | `@nuvui/map` starts MapLibre's worker from a blob, and so does hls.js for `@nuvui/media` streams. Drop it if the app has neither. |
 | `object-src 'none'`, `base-uri 'self'` | Close two classic injection paths. |
-| `form-action 'self'` | Forms (and Server Actions) post only to this origin. |
+| `form-action 'self'` | Forms (and Server Actions) post only to this origin. The browser applies it to the redirects after a post too, which is why an app with "Sign out everywhere" adds the auth server's origin (below). |
 | `frame-ancestors 'none'` | No one can frame the app (clickjacking). Replaces `X-Frame-Options`. |
 
 In development the proxy adds `'unsafe-eval'` to `script-src` (React's dev tooling needs it) and uses `'unsafe-inline'` for `style-src` (dev CSS injection). Never in production.
@@ -50,6 +50,7 @@ In development the proxy adds `'unsafe-eval'` to `script-src` (React's dev tooli
 | `@nuvui/backgrounds`, `@nuvui/flow` | nothing |
 | `@nuvui/scheduler` | nothing new, but keep `style-src-attr 'unsafe-inline'`: each event's place, size and color are `style` attributes. Without it, a server-rendered calendar stacks its events at the top of the day, uncolored, until they're next drawn |
 | `@nuvui/org-chart` | keep `style-src-attr 'unsafe-inline'`: each card's place and size are a `style` attribute, and without it a server-rendered chart piles its cards in one corner. People's photos (`avatar`) from another origin need that host in `img-src` |
+| Sign-in with Next-Identity Server (nextidp) | `form-action 'self' <the issuer's origin>`, built from `IDP_ISSUER`: "Sign out everywhere" posts to `/auth/logout`, which redirects to the auth server. Sign-in itself is a link and needs nothing. Wrap this file's function in `auth.proxy({ next })` (`next-identity-server`). People's pictures from another host need it in `img-src` |
 | A third-party script | load it with `next/script` and `nonce={nonce}`; `strict-dynamic` covers what it loads |
 | Embedding in your own other app | `frame-ancestors https://admin.example.com` |
 

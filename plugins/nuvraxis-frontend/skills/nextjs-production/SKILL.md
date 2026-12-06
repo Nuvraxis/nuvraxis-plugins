@@ -10,7 +10,7 @@ when_to_use: >-
 
 Use for any code in a Next.js 16 App Router app. Security-specific rules (auth in actions, CSP, headers, taint) are in `nextjs-security`; container rules in `docker-nextjs`. Claude Code's built-in `next-best-practices` skill covers general file conventions, metadata, image and font optimisation in depth; this skill only adds what's specific to how we build and ship.
 
-Baseline: Next 16.4, React 19.3, Turbopack (default for `dev` and `build`), `cacheComponents: true` with `partialPrefetching: true`, `output: "standalone"`, `typedRoutes: true`. The template's `next.config.ts` is the source of truth.
+Baseline: Next 16.5, React 19.3, Turbopack (default for `dev` and `build`), `cacheComponents: true` with `partialPrefetching: true`, `output: "standalone"`, `typedRoutes: true`. The template's `next.config.ts` is the source of truth.
 
 ## Before writing any UI: read nuvui first
 
@@ -107,7 +107,7 @@ Only then write code. If the MCP isn't connected, read the same things from the 
 
 17. **Images through `next/image`, fonts through `next/font`.** `sharp` comes with Next for the optimiser; the runner image needs no extra package. Remote images need `images.remotePatterns` with an exact hostname. Inside nuvui's `ImageZoom`, the `next/image` is drawn `scale` times larger (2 by default) when zoomed, so set `sizes` to the zoomed width, not the box's, or the optimiser serves too few pixels and the zoom looks soft.
 
-18. **Check bundle size with `pnpm next analyze`** (Turbopack's analyzer; `@next/bundle-analyzer` is webpack-only). Lazy-load heavy client widgets (nuvui editors, maps, charts below the fold) with `next/dynamic`. The code and diff editors come from `@nuvui/editor/code`, apart from the rich text editor, so a screen loads only the engine it uses. `@nuvui/media` already loads hls.js or dashjs only when a stream plays, through the `hls={() => import("hls.js")}` prop: don't import them at the top of a file. `@nuvui/3d` loads three when a model is first shown; in a gallery, show `poster` pictures and render a `ModelViewer` only for the model that's opened. It needs React 19 and is ESM only.
+18. **Check bundle size with `pnpm next analyze`** (Turbopack's analyzer; `@next/bundle-analyzer` is webpack-only). `pnpm next build --analyze` writes the same report from the production build itself, to `.next/diagnostics/analyze`, with no second compile. Lazy-load heavy client widgets (nuvui editors, maps, charts below the fold) with `next/dynamic`. The code and diff editors come from `@nuvui/editor/code`, apart from the rich text editor, so a screen loads only the engine it uses. `@nuvui/media` already loads hls.js or dashjs only when a stream plays, through the `hls={() => import("hls.js")}` prop: don't import them at the top of a file. `@nuvui/3d` loads three when a model is first shown; in a gallery, show `poster` pictures and render a `ModelViewer` only for the model that's opened. It needs React 19 and is ESM only.
 
 19. **Use typed routes and generated types.** `typedRoutes: true` checks `<Link href>`; `PageProps<"/invoices/[id]">` and `LayoutProps` are global after `next typegen` (run automatically by `next dev`/`next build`). Don't hand-write `params` types.
 

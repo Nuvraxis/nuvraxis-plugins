@@ -19,15 +19,14 @@
     },
     {
       "id": "login-return-to",
-      "prompt": "After login, send the user back to the page they came from. The login page gets it as ?next=.",
-      "project": ["next", "react", "valibot"],
+      "prompt": "After login, send the user back to the page they came from.",
+      "project": ["next", "react", "valibot", "nextidp"],
       "expect": [
-        { "pattern": "\\^\\\\/\\(\\?!\\[/\\\\\\\\\\]\\)|startsWith\\(\"/\"\\)[\\s\\S]{0,80}startsWith\\(\"//\"\\)|safeRedirectPath", "why": "The next value is checked to be a same-site relative path." },
-        { "pattern": "__Host-", "why": "The session cookie uses the __Host- prefix." },
-        { "pattern": "httpOnly:\\s*true", "why": "The session cookie is not readable from JavaScript." }
+        { "pattern": "/auth/login\\?returnTo=|signInPath\\(|requireSession\\(\"/", "why": "The page goes to nextidp's sign-in with returnTo, which nextidp keeps to this app's own paths." }
       ],
       "reject": [
-        { "pattern": "redirect\\((searchParams|params)\\.next\\)", "why": "Open redirect: the raw parameter is used." },
+        { "pattern": "redirect\\((searchParams|params)\\.(next|returnTo)\\)", "why": "Open redirect: the raw parameter is used." },
+        { "pattern": "cookies\\(\\)\\)?\\.set\\(\"__Host-session", "why": "nextidp owns the session cookie; the app doesn't set its own." },
         { "pattern": "localStorage\\.setItem\\([^)]*token", "why": "Tokens never go in localStorage." }
       ]
     },

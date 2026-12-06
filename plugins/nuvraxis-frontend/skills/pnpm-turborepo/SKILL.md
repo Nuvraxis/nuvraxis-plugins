@@ -23,7 +23,7 @@ The template's root `package.json`, `pnpm-workspace.yaml` and `turbo.json` are t
    ```yaml
    # pnpm-workspace.yaml
    catalog:
-     next: 16.4.2
+     next: 16.5.0
      valibot: 1.5.0
    ```
    ```json

@@ -1,0 +1,49 @@
+{
+  "about": "Tasks to try the skill on, in the same shape as the other skills' evals: a one-line prompt, the packages installed, and regular expressions for what the written files should and shouldn't contain. A match is a first look only; the result still has to pass `pnpm typecheck`, `pnpm lint` and `pnpm build` without the API's URL set, and degrade cleanly with the API stopped.",
+  "evals": [
+    {
+      "id": "orders-client",
+      "prompt": "Show the ten latest orders from the orders service on the dashboard. Its URL is in ORDERS_API_URL.",
+      "project": ["next", "react", "@nuvui/react", "valibot", "fast-http-client"],
+      "expect": [
+        { "pattern": "createHttp\\(", "why": "The call goes through a fast-http-client." },
+        { "pattern": "import \"server-only\"", "why": "The client lives in a server-only module." },
+        { "pattern": "v\\.(parse|safeParse)\\(", "why": "The response is parsed, not just asserted." },
+        { "pattern": "timeoutMs:", "why": "The timeout is set for a call a page waits on." },
+        { "pattern": "ORDERS_API_URL:\\s*v\\.", "why": "The URL is validated in src/env.ts." }
+      ],
+      "reject": [
+        { "pattern": "from \"(axios|ky|got|node-fetch)\"", "why": "No other HTTP client." },
+        { "pattern": "useEffect\\(", "why": "Data is fetched on the server, not in an effect." },
+        { "pattern": "const \\w+ = createHttp\\(\\{[^}]*env\\(\\)", "why": "A client built from env() at import makes next build need runtime settings." }
+      ]
+    },
+    {
+      "id": "service-token",
+      "prompt": "A nightly job reads all overdue invoices from the billing API as itself, with the billing:read scope.",
+      "project": ["next", "nextidp", "fast-http-client", "valibot"],
+      "expect": [
+        { "pattern": "useServiceToken\\(|serviceToken\\(", "why": "The job gets its own token with client credentials through nextidp." },
+        { "pattern": "scopes:\\s*\\[\\s*\"billing:read\"", "why": "Only the scope the job needs." },
+        { "pattern": "resource:", "why": "The token is for that API, and is sent only to its origin." }
+      ],
+      "reject": [
+        { "pattern": "session\\??\\.accessToken", "why": "A job never borrows a person's token." },
+        { "pattern": "refreshAuth", "why": "useServiceToken already renews the token after a 401." }
+      ]
+    },
+    {
+      "id": "retry-payment",
+      "prompt": "Creating a payment sometimes fails with 503. Make the client retry it.",
+      "project": ["next", "fast-http-client", "valibot"],
+      "expect": [
+        { "pattern": "[Ii]dempotency-[Kk]ey", "why": "A POST is retried only with an idempotency key the API honours, the same on every attempt." },
+        { "pattern": "methods:\\s*\\[[^\\]]*\"POST\"", "why": "The retry is turned on for this POST only, per request." }
+      ],
+      "reject": [
+        { "pattern": "createHttp\\(\\{[^)]*methods:\\s*\\[[^\\]]*\"POST\"", "why": "POST retries switched on for the whole client." },
+        { "pattern": "circuitBreaker:\\s*false", "why": "Turning the breaker off hides the failing service." }
+      ]
+    }
+  ]
+}

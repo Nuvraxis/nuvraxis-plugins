@@ -23,7 +23,7 @@ The template's `apps/<app>/Dockerfile` is the source of truth; [references/Docke
    Why: source changes rebuild only the last two stages, and the runner has no pnpm, no sources, no dev dependencies.
 
 2. **Pin the Node image by exact version and digest, matching `.node-version`.**
-   `node:26.12.0-alpine3.24@sha256:6f08…` in one `ARG NODE_IMAGE`, used by both `base` and `runner`. The digest is the multi-arch index, so amd64 and arm64 both resolve.
+   `node:26.14.0-alpine3.24@sha256:0b8e…` in one `ARG NODE_IMAGE`, used by both `base` and `runner`. The digest is the multi-arch index, so amd64 and arm64 both resolve.
    Why Alpine over distroless: distroless Node publishes only floating tags (`latest`, `nonroot`), so the exact Node version can't be matched to `.node-version`, and it has no `wget` for the HEALTHCHECK. Alpine is small, pins exactly, and `sharp` ships prebuilt musl binaries, so image optimisation works without extra packages.
 
 3. **Install pnpm from the GitHub release binary, verified by SHA-256. Never `npm i -g pnpm`, never Corepack, never a downloaded install script piped into a shell.**

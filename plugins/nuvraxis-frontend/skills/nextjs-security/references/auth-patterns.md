@@ -1,12 +1,12 @@
 # Auth patterns
 
-These are shapes, not a library choice. Whether sessions come from your own table, an OIDC provider or an auth library, the boundaries stay the same.
+Sessions come from Next-Identity Server through nextidp (`next-identity-server`): `auth.session()` is who is signed in. Everything below is what the app builds on top of it: the session boundary, its own permissions, and how errors map.
 
 ## Layout
 
 ```
 src/server/
-├─ session.ts        # getSession(), requireSession(): reads the cookie, looks the session up
+├─ session.ts        # getSession(), requireSession(): nextidp's session, plus the app's role
 ├─ authz.ts          # assertCan(session, action, resource)
 ├─ errors.ts         # Unauthenticated, Forbidden
 └─ invoices.ts       # data functions: every one starts with requireSession() + assertCan()
@@ -19,19 +19,19 @@ Every file in `src/server/` begins with `import "server-only"`.
 ```ts
 // src/server/session.ts
 import "server-only";
-import { cookies } from "next/headers";
 import { cache } from "react";
+import { auth } from "@/auth";
 import { Unauthenticated } from "./errors";
 
 export type Session = { userId: UserId; orgId: OrgId; role: "admin" | "member" | "viewer" };
 
-const COOKIE = "__Host-session";
-
 // Deduplicated per request: layout, page and actions share one lookup.
 export const getSession = cache(async (): Promise<Session | null> => {
-  const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
-  return lookupSession(token); // your store: DB row, Redis, or verify a signed token
+  const signedIn = await auth.session(); // nextidp: the encrypted cookie, checked
+  if (!signedIn) return null;
+  const userId = signedIn.user.id as UserId; // the auth server's sub
+  const membership = await membershipOf(userId); // the app's own table
+  return membership ? { userId, orgId: membership.orgId, role: membership.role } : null;
 });
 
 export async function requireSession(): Promise<Session> {
@@ -41,7 +41,7 @@ export async function requireSession(): Promise<Session> {
 }
 ```
 
-Login sets the cookie as in SKILL.md rule 3, after rotating the session id. Logout deletes the server-side session first, then the cookie.
+Sign-in, sign-out and the cookie are nextidp's (`/auth/login`, `/auth/logout`). The app's role is its own row for that user id, never the auth server's `admin` role. Someone signed in with no membership yet gets `null` here: send them to an "ask for access" page, or create the row on first sign-in if the app is open to everyone.
 
 ## Authorisation
 
@@ -80,7 +80,7 @@ The Server Action is then thin: parse `FormData`, call the data function, `updat
 
 ## Mapping errors
 
-- In a page: catch `Unauthenticated` → `redirect("/login?next=…")` with `safeRedirectPath`; `Forbidden` → `forbidden()` or `notFound()` (don't reveal that the record exists).
+- In a page: catch `Unauthenticated` → `redirect(auth.signInPath("/the/page"))`, or call `await auth.requireSession("/the/page")` first; `Forbidden` → `forbidden()` or `notFound()` (don't reveal that the record exists).
 - In a Server Action: return `{ ok: false, error: "forbidden" }`; the client shows a message.
 - In a route handler: `401` / `403` with a JSON body, no details.
 
@@ -104,15 +104,11 @@ Behind the ingress, `request.url` carries the public host as long as the ingress
 
 Webhooks aren't cookie-authenticated. Verify the provider's signature over the raw body (`await request.text()` before parsing), with a constant-time comparison, and reject stale timestamps. Then parse with valibot.
 
-## Proxy redirect (optional, UX only)
+## Proxy redirect (UX only)
 
 ```ts
-// in proxy.ts, before building the CSP response
-if (request.nextUrl.pathname.startsWith("/app") && !request.cookies.has("__Host-session")) {
-  const login = new URL("/login", request.url);
-  login.searchParams.set("next", request.nextUrl.pathname);
-  return NextResponse.redirect(login);
-}
+// in proxy.ts: nextidp's proxy around the template's CSP function
+export const proxy = auth.proxy({ protect: ["/app"], next: withCsp });
 ```
 
-This only saves a round trip for logged-out users. It proves nothing about the cookie's validity and is not a security check.
+Signed-out visitors of `/app/…` go to sign in and come back, and tokens are refreshed before they expire. This saves a round trip and keeps sessions fresh. It is not the authorisation check: the data functions above are. The whole file is in `next-identity-server`'s [nextjs-app.md](../../next-identity-server/references/nextjs-app.md).
