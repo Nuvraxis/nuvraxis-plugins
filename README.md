@@ -6,7 +6,7 @@ With them installed, one command creates a complete, working repository: a Next.
 
 | Plugin | What it gives you |
 |---|---|
-| **`nuvraxis-frontend`** | The app: TypeScript 7, Next.js 16 App Router, nuvui, Biome, SCSS + BEM, pnpm 12 + Turborepo, Docker, Helm, GitHub Actions, Argo CD. 12 skills, the nuvui MCP server, and a hook that formats every file Claude edits. |
+| **`nuvraxis-frontend`** | The app: TypeScript 7, Next.js 16 App Router, nuvui, sign-in with Next-Identity Server, Biome, SCSS + BEM, pnpm 12 + Turborepo, Docker, Helm, GitHub Actions, Argo CD. 14 skills, the nuvui MCP server, and a hook that formats every file Claude edits. |
 | **`nuvraxis-fullstack`** | The database: Drizzle ORM v1 and PostgreSQL 17 in a `packages/db` package, valibot validation, local Postgres with Docker Compose, a CI job against a real Postgres, and migrations run by Argo CD before each rollout. 5 skills. Builds on `nuvraxis-frontend`, so install both. |
 
 ## Contents
@@ -120,6 +120,8 @@ You don't call the skills yourself. Ask for what you want in plain words, and Cl
 |---|---|
 | "Add an invoices page with a table of open invoices" | `nextjs-production`, `nuvui`, `scss-bem` |
 | "Cache this and refresh it when an invoice is paid" | `nextjs-production` |
+| "Add sign-in" / "Only signed-in people may open /settings" | `next-identity-server`, `nextjs-security` |
+| "Show the orders from the orders service" | `fast-http-client`, `nextjs-production` |
 | "Protect this action so only admins can run it" | `nextjs-security` |
 | "Add a `due_date` column and a migration" | `drizzle-postgres`, `drizzle-kit` |
 | "Where should this query go? How do I test it?" | `db-package` |
@@ -145,6 +147,8 @@ Three things happen without asking:
 | `scaffold-frontend-app` | **You run it.** Creates a new repository from the templates and proves it builds |
 | `nextjs-production` | Server/Client boundaries, Cache Components (`use cache`), Server Actions, env, health route, standalone output, and the read-nuvui-first checklist |
 | `nextjs-security` | Auth in every action and route handler, cookies, nonce CSP (with nuvui's needs), headers, redirects, SSRF |
+| `next-identity-server` | Sign-in through Next-Identity Server with `nextidp`: the client registration, `src/auth.ts`, the `/auth` routes, the proxy around the CSP, sessions in the data layer, API and service tokens, MCP servers |
+| `fast-http-client` | Calls to other HTTP APIs from the server: one client per API, timeouts, valibot, retries for idempotent requests, the circuit breaker, tokens |
 | `typescript-production` | Strict TS 7 config, unions, branded ids, valibot at the edges, exports maps, type tests |
 | `scss-bem` | BEM naming, one block per file, nuvui tokens and mixins, stylelint |
 | `biome` | One root config, presets and domains, nested configs, `biome ci`, moving off ESLint and Prettier |

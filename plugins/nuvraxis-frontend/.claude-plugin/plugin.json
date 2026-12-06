@@ -1,7 +1,7 @@
 {
   "name": "nuvraxis-frontend",
-  "version": "0.4.2",
-  "description": "Production conventions for Next.js apps at Nuvraxis: TypeScript 7, Next.js App Router, Biome, SCSS + BEM, nuvui, pnpm + Turborepo, and delivery via Docker → GHCR → Helm → ArgoCD with GitHub Actions. Includes a scaffold command and the nuvui MCP server.",
+  "version": "0.5.0",
+  "description": "Production conventions for Next.js apps at Nuvraxis: TypeScript 7, Next.js App Router, sign-in with Next-Identity Server (nextidp), fast-http-client, Biome, SCSS + BEM, nuvui, pnpm + Turborepo, and delivery via Docker → GHCR → Helm → ArgoCD with GitHub Actions. Includes a scaffold command and the nuvui MCP server.",
   "author": {
     "name": "Nuvraxis",
     "email": "hello@nuvraxis.com",
@@ -16,6 +16,9 @@
     "typescript",
     "react",
     "nuvui",
+    "auth",
+    "oidc",
+    "nextidp",
     "biome",
     "scss",
     "bem",
