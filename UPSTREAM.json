@@ -4,15 +4,15 @@
 			"plugin": "nuvraxis-frontend",
 			"repo": "Nuvraxis/nuvui",
 			"path": "skills/nuvui",
-			"commit": "fe8b42778eaa45102a3292d9abe025593411efb7",
-			"date": "2026-11-25T05:57:39+01:00"
+			"commit": "2dbe9a78583bf6f89e2867a4c6642f617282c330",
+			"date": "2026-12-07T16:07:15+01:00"
 		},
 		"turborepo": {
 			"plugin": "nuvraxis-frontend",
 			"repo": "vercel/turborepo",
 			"path": "skills/turborepo",
-			"commit": "51d6ddfcbb35d7cc264ee9b6e0ef8f4f82fc23d1",
-			"date": "2026-11-23T14:35:48-07:00"
+			"commit": "e3830da0fa9e16189981e5e2b030c0909ecead2e",
+			"date": "2026-12-08T15:50:03-07:00"
 		}
 	},
 	"packages": {
