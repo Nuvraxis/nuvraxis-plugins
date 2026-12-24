@@ -10,7 +10,7 @@ when_to_use: >-
 
 Every Nuvraxis app signs people in through [Next-Identity Server](https://github.com/sajanv88/next-identity-server): OpenID Connect and OAuth 2.0 on our own domain and database, with sign-up, two-factor, social sign-in, consent, admin pages and API tokens. People have one account for every app. The app is an OIDC client, and the [`nextidp`](https://www.npmjs.com/package/nextidp) SDK does its side in one call: the code flow with PKCE, the ID token's checks, an encrypted session cookie, refreshing tokens, and signing out.
 
-Baseline: nextidp 0.5.0 (Node 24 or later; `pushedAuthorization` since 0.3.0, `nextidp/management` since 0.5.0), Next-Identity Server 1.3. Read the app's installed `nextidp` version before using a setting.
+Baseline: nextidp 0.8.0 (Node 24 or later; `pushedAuthorization` since 0.3.0, `nextidp/management` since 0.5.0, `loginHint` since 0.6.0, `uiLocales` since 0.7.0, `organization`, `prompt: "create"` and the organization API since 0.8.0), Next-Identity Server 1.10. Read the app's installed `nextidp` version before using a setting.
 
 The wiring for a Next.js app, file by file: [references/nextjs-app.md](references/nextjs-app.md). APIs, service tokens, MCP servers and account management: [references/apis-and-tokens.md](references/apis-and-tokens.md). Registering apps, the server's settings and running it locally: [references/auth-server.md](references/auth-server.md).
 
@@ -52,7 +52,12 @@ The wiring for a Next.js app, file by file: [references/nextjs-app.md](reference
 7. **Sign in with a plain `<a href="/auth/login?returnTo=…">`, sign out with a `<form method="post" action="/auth/logout">`.**
    - Never a `<Link>`, `router.push` or `fetch` to `/auth/login`. The client router can't follow the redirect to another origin, so nextidp answers it with "Sign-in needs a full page load."
    - Never a `GET` link to `/auth/logout`: it's POST only, and nextidp checks that the post comes from this app's own pages.
-   - `auth.signInPath(returnTo, { prompt })` builds sign-in links. `returnTo` only goes to paths of this app.
+   - `auth.signInPath(returnTo, { prompt, loginHint, uiLocales, organization })` builds sign-in links:
+     - `loginHint`: the person's email, which sends someone whose company signs them in straight to that sign-in;
+     - `uiLocales`: the app's language, so sign-in matches it;
+     - `organization`: the organization's id, whose name and company sign-in come first;
+     - `prompt: "create"`: an invitation to someone who may have no account yet.
+   - `returnTo` only goes to paths of this app.
 
 8. **"Sign out everywhere" needs the issuer in `form-action`.**
    `<button name="signOutOfIdp" value="true">` makes `/auth/logout` redirect to the auth server's end-session endpoint. The browser applies `form-action` to that redirect, so build it as `` `form-action 'self' ${new URL(IDP_ISSUER).origin}` `` in `proxy.ts`. With only `'self'`, the redirect is blocked, and the person stays signed in at the auth server. Add `reauthenticateAfterSignOut: true` for apps used on shared computers.

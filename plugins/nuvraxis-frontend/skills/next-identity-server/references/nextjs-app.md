@@ -8,7 +8,7 @@ In `pnpm-workspace.yaml`'s `catalog:`, then in the app:
 
 ```yaml
 catalog:
-  nextidp: 0.5.0
+  nextidp: 0.8.0
 ```
 
 ```json
@@ -163,7 +163,10 @@ Plain HTML, styled with nuvui like any other control (read the nuvui `Button` pa
 </form>
 ```
 
-- `auth.signInPath("/settings", { prompt: "login" })` builds a link that asks for the password again, for a sensitive screen. `prompt` takes `login`, `consent` and `select_account`.
+- `auth.signInPath("/settings", { prompt: "login" })` builds a link that asks for the password again, for a sensitive screen. `prompt` takes `login`, `consent`, `select_account`, and `create` for an invitation to someone who may have no account yet (sign-up first).
+- `loginHint: email` sends someone whose company signs them in through its own identity provider straight there.
+- `uiLocales: "nl"` (or a list, best first) shows sign-in in the app's language, when the auth server has it on.
+- `organization: id` names the organization someone is signing in to: the page shows its name and its company sign-in first. Each one passes through PAR with the rest.
 - "Create account" goes through `/auth/login` too: the auth server's sign-in page has the sign-up link. `reauthenticate=false` keeps `reauthenticateAfterSignOut` from showing the password form again right after sign-up.
 - The forms post to this app's own route, so they need no Server Action. `/auth/logout` revokes the refresh token, clears the cookie, and with `signOutOfIdp` ends the auth server's session too.
 
