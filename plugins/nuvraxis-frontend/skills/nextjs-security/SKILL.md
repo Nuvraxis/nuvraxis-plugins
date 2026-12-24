@@ -45,7 +45,7 @@ Use whenever code crosses a trust boundary in a Next.js app: a Server Action, a 
    Nonces require per-request rendering, which is why the root layout has `export const instant = false` (see `nextjs-production` rule 15). With sign-in, nextidp's `auth.proxy({ next })` wraps this CSP function, and `form-action` names the auth server's origin, for "Sign out everywhere". The full policy, line by line: [references/csp.md](references/csp.md).
 
 5. **Set the static security headers in `next.config.ts` `headers()` and turn off `x-powered-by`.**
-   `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying what the app doesn't use, `Cross-Origin-Opener-Policy: same-origin`; `poweredByHeader: false`. Clickjacking is covered by the CSP's `frame-ancestors 'none'`. The template has them.
+   `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying what the app doesn't use, `Cross-Origin-Opener-Policy: same-origin`; `poweredByHeader: false`. Allow a feature only for this origin, and only when the app uses it: `microphone=(self)` for nuvui's `PromptInputVoice` (with `media-src 'self' blob:`, [references/csp.md](references/csp.md)). Clickjacking is covered by the CSP's `frame-ancestors 'none'`. The template has them.
 
 6. **Keep secrets on the server: `import "server-only"`, no `NEXT_PUBLIC_` secrets, no secrets in closures or props.**
    - Modules that read secrets or hold DB/SDK clients start with `import "server-only"`; a client import then fails the build.

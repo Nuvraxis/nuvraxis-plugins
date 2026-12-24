@@ -25,7 +25,7 @@ With them installed, one command creates a complete, working repository: a Next.
 ## Requirements
 
 - **Claude Code** (CLI, desktop app or IDE extension).
-- **For the generated app:** Node 26 (Node 24 is enough for local checks), pnpm 11 or newer (it switches itself to the pinned 12.14.0; never install it with npm), and git.
+- **For the generated app:** Node 26 (Node 24 is enough for local checks), pnpm 11 or newer (it switches itself to the pinned 12.30.1; never install it with npm), and git.
 - **For the delivery checks:** Docker, and Helm 4. Without them the scaffold still creates the app and skips those checks.
 - **For the database:** Docker, for local Postgres.
 

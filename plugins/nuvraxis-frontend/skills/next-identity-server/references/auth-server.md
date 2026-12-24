@@ -6,9 +6,12 @@ Next-Identity Server is a Next.js 16 app with Better Auth, PostgreSQL 17 and Dri
 
 - Sign-up with email confirmation, passwords, magic links, password reset.
 - Social sign-in (Google, Microsoft, GitHub, any OIDC provider), each on when its keys are set.
+- Single sign-on for companies: each signs its people in through its own identity provider (Okta, Entra ID, Google Workspace, Keycloak), over SAML or OpenID Connect. Admins add them on **/admin/sso**; they aren't settings. A sign-in link with `loginHint` sends such a person straight there.
 - Two-factor with an authenticator app, and backup codes. Admins can require it per person, or for every admin (`TWO_FACTOR_REQUIRED_FOR_ADMINS`).
-- My profile: password, two-factor, and every device signed in, with sign-out per device.
-- Admin pages: clients (apps), users (disable, sign out everywhere, roles, delete), and requests from services.
+- Passkeys, with `PASSKEYS=true`: added on My profile, then used to sign in. They're tied to the host of `BETTER_AUTH_URL` (or `PASSKEY_RP_ID`, a parent domain), so that host can't change later without breaking every passkey.
+- Sign-in pages, profile and emails in English, Dutch and Tamil: admins turn languages on (`LOCALES`, **/admin/languages**), people pick one in a menu, and an app asks with `uiLocales`.
+- My profile: password, two-factor, passkeys, and every device signed in, with sign-out per device.
+- Admin pages: an overview, clients (apps), users (disable, sign out everywhere, roles, delete), companies' identity providers, trusted origins, languages, organizations, and requests from services.
 - OIDC: the code flow with PKCE (required on every sign-in), rotating refresh tokens (reuse revokes the family), consent, PAR, RP-initiated logout, back-channel logout, JWT access tokens per API, client credentials, token exchange, MCP client registration.
 - Defaults: ID and access tokens last 10 minutes, refresh tokens 30 days; rate limits on sign-in, sign-up, codes, tokens and email.
 
@@ -56,13 +59,16 @@ Each environment (local, main, production) is its own client with its own redire
 | Setting | For the app |
 |---|---|
 | `BETTER_AUTH_URL` | The issuer: the app's `IDP_ISSUER`. https in production, no path. |
-| `TRUSTED_ORIGINS` | Every app origin, comma-separated, exact. Add the app's when registering it. |
+| `TRUSTED_ORIGINS` | Every app origin, comma-separated, exact. Add the app's when registering it, here or on **/admin/origins**, where admins add origins beside the deployment's (and can't remove those). |
 | `OAUTH_RESOURCES` | The APIs, by URI: `https://api.example.com`, an MCP server as `https://mcp.example.com/mcp mcp`, a shorter lifetime as `https://pay.example.com access=5m refresh=8h`. An API's `IDP_AUDIENCE` is its entry here, exactly. |
 | `OAUTH_API_SCOPES` | The API scopes, e.g. `orders,crm`. Shown in words on the consent screen. |
 | `ACCESS_TOKEN_LIFETIME`, `ID_TOKEN_LIFETIME`, `REFRESH_TOKEN_LIFETIME` | `15m`, `8h`, `30d`. nextidp refreshes before the access token expires. |
 | `COOKIE_DOMAIN` | Shares the server's own session cookie with sibling subdomains. Not needed for OIDC apps: leave it empty. |
 | `MCP_CLIENT_HOSTS`, `CLIENT_REGISTRATION` | MCP clients signing in (see [apis-and-tokens.md](apis-and-tokens.md)). |
 | `MANAGEMENT_API` | `true` for services that manage accounts. |
+| `ORGANIZATION_API` | `true`, with `MANAGEMENT_API`, for a platform whose customers are companies (see [apis-and-tokens.md](apis-and-tokens.md)). |
+| `PASSKEYS`, `PASSKEY_RP_ID` | `true` turns passkeys on. Choose the host before the first passkey is made. |
+| `LOCALES`, `DEFAULT_LOCALE` | The languages people may see (`en`, `nl`, `ta`) and the default; English only unless set. What an app's `uiLocales` can pick from. |
 
 ## Running it locally
 
@@ -78,11 +84,11 @@ pnpm db:seed              # admin@localtest.me with SEED_ADMIN_PASSWORD, and its
 pnpm dev                  # auth server http://auth.localtest.me:3000, its example app :3001, its site :3002
 ```
 
-`*.localtest.me` resolves to your own machine, so the server and the app get real host names without editing the hosts file. Emails are printed in the terminal, links included.
+`*.localtest.me` resolves to your own machine, so the server and the app get real host names without editing the hosts file. Emails are printed in the terminal, links included. Passkeys need https even locally (`BETTER_AUTH_URL=https://auth.localtest.me:3000` and an mkcert certificate for that name): the server's README has the commands.
 
 Then for your app, on a port the server's apps don't use:
 
-1. Add `http://app.localtest.me:3100` to the server's `TRUSTED_ORIGINS` in its `.env`, and restart it.
+1. Add `http://app.localtest.me:3100` on **/admin/origins** (signed in as the seeded admin), or to the server's `TRUSTED_ORIGINS` in its `.env` and restart it.
 2. Register a confidential client with the redirect URI `http://app.localtest.me:3100/auth/callback` and the post-logout URI `http://app.localtest.me:3100/` (sign in at http://auth.localtest.me:3000 as the seeded admin, **OIDC clients**, or a local provisioning file).
 3. `apps/<app>/.env.local`:
    ```sh

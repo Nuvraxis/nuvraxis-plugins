@@ -5,29 +5,29 @@ packages:
 # One version of each shared dependency for the whole repo. Packages depend on "catalog:".
 # turbo is pinned in the root package.json instead: the Dockerfile reads it from there.
 catalog:
-  "@biomejs/biome": 2.5.15
-  "@nuvui/react": 0.11.0
-  "@opentelemetry/api": 1.9.1
+  "@biomejs/biome": 2.6.12
+  "@nuvui/react": 0.12.0
+  "@opentelemetry/api": 1.10.0
   "@opentelemetry/api-logs": 0.223.0
-  "@opentelemetry/instrumentation": 0.223.0
-  "@opentelemetry/resources": 2.12.0
-  "@opentelemetry/sdk-logs": 0.223.0
-  "@opentelemetry/sdk-metrics": 2.12.0
-  "@opentelemetry/sdk-trace-base": 2.12.0
-  "@types/node": 26.6.9
-  "@types/react": 19.3.0
+  "@opentelemetry/instrumentation": 0.223.3
+  "@opentelemetry/resources": 2.12.2
+  "@opentelemetry/sdk-logs": 0.223.3
+  "@opentelemetry/sdk-metrics": 2.12.2
+  "@opentelemetry/sdk-trace-base": 2.12.2
+  "@types/node": 26.6.12
+  "@types/react": 19.3.4
   "@types/react-dom": 19.3.0
-  "@vercel/otel": 2.1.3
-  next: 16.5.0
-  postcss: 8.5.30
+  "@vercel/otel": 2.3.0
+  next: 16.5.3
+  postcss: 8.5.35
   react: 19.3.1
   react-dom: 19.3.1
-  sass: 1.105.2
+  sass: 1.109.0
   server-only: 0.0.1
-  stylelint: 17.16.0
-  stylelint-config-standard-scss: 17.0.0
-  typescript: 7.0.2
-  valibot: 1.5.0
+  stylelint: 18.3.0
+  stylelint-config-standard-scss: 18.0.0
+  typescript: 7.1.2
+  valibot: 1.6.0
 
 # Install scripts are denied unless listed here (strictDepBuilds is on by default).
 # Review a package's script before setting it to true.

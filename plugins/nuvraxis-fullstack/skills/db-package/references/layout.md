@@ -79,7 +79,7 @@ catalog:
   drizzle-orm: 1.0.0-rc.5
   esbuild: 0.28.2
   pg: 8.23.1
-  vitest: 5.0.5
+  vitest: 5.1.2
 
 allowBuilds:
   # esbuild's install script links its platform binary; drizzle-kit and the migrate bundle need it.
@@ -256,7 +256,7 @@ export async function createTestDb() {
 <!-- template: packages/db/biome.json -->
 ```json
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "extends": "//",
   "files": {
     "includes": ["**", "!!drizzle"]

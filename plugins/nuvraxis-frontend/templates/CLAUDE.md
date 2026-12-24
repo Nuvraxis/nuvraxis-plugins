@@ -64,17 +64,17 @@ Release ritual: merge to main → wait for `main.yaml` to go green → `git tag 
 
 ## Which skill applies
 
-| Working on | Skill |
-|---|---|
-| `.ts`/`.tsx` types, tsconfig, validation | `nuvraxis-frontend:typescript-production` |
-| Pages, data, caching, actions, env | `nuvraxis-frontend:nextjs-production` |
-| Auth, cookies, CSP, headers, redirects | `nuvraxis-frontend:nextjs-security` |
-| Sign-in, sessions, API and service tokens, `src/auth.ts` | `nuvraxis-frontend:next-identity-server` |
-| Calling other HTTP APIs | `nuvraxis-frontend:fast-http-client` |
-| `biome.json`, lint/format errors | `nuvraxis-frontend:biome` |
-| `.scss` | `nuvraxis-frontend:scss-bem` |
-| Workspace, catalog, `turbo.json` | `nuvraxis-frontend:pnpm-turborepo` (engine details: `turborepo`) |
-| `Dockerfile`, `.dockerignore` | `nuvraxis-frontend:docker-nextjs` |
-| `charts/` | `nuvraxis-frontend:helm-nextjs` |
-| `.github/workflows/` | `nuvraxis-frontend:github-actions` |
-| nuvui components, theming, blocks | `nuvraxis-frontend:nuvui` |
+| Working on                                               | Skill                                                            |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `.ts`/`.tsx` types, tsconfig, validation                 | `nuvraxis-frontend:typescript-production`                        |
+| Pages, data, caching, actions, env                       | `nuvraxis-frontend:nextjs-production`                            |
+| Auth, cookies, CSP, headers, redirects                   | `nuvraxis-frontend:nextjs-security`                              |
+| Sign-in, sessions, API and service tokens, `src/auth.ts` | `nuvraxis-frontend:next-identity-server`                         |
+| Calling other HTTP APIs                                  | `nuvraxis-frontend:fast-http-client`                             |
+| `biome.json`, lint/format errors                         | `nuvraxis-frontend:biome`                                        |
+| `.scss`                                                  | `nuvraxis-frontend:scss-bem`                                     |
+| Workspace, catalog, `turbo.json`                         | `nuvraxis-frontend:pnpm-turborepo` (engine details: `turborepo`) |
+| `Dockerfile`, `.dockerignore`                            | `nuvraxis-frontend:docker-nextjs`                                |
+| `charts/`                                                | `nuvraxis-frontend:helm-nextjs`                                  |
+| `.github/workflows/`                                     | `nuvraxis-frontend:github-actions`                               |
+| nuvui components, theming, blocks                        | `nuvraxis-frontend:nuvui`                                        |

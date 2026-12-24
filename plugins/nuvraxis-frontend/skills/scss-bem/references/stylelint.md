@@ -1,6 +1,6 @@
 # stylelint for SCSS
 
-Biome 2.5 doesn't parse SCSS (it's listed as in progress), so SCSS gets stylelint and nothing else. No Prettier: stylelint's `--fix` covers what the standard config can fix, and Biome formats everything else.
+Biome 2.6 doesn't parse SCSS (it's listed as in progress), so SCSS gets stylelint and nothing else. No Prettier: stylelint's `--fix` covers what the standard config can fix, and Biome formats everything else.
 
 ## Packages (repo root devDependencies)
 

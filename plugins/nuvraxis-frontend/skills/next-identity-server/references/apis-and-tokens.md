@@ -175,6 +175,23 @@ const later = await accounts.request(request.id); // approved, denied, expired, 
 
 Nothing a service asks for happens until an admin approves it on **/admin/requests**, so a change is a request to track, not a result to show as done. Admin accounts are refused (`admin_account`). Errors: `isManagementError(error)` and `error.refusal` (`not_disabled`, `disabled_by_admin`, `too_many_pending`, `insufficient_scope`, …).
 
+### Organizations: a platform whose customers are companies
+
+With `ORGANIZATION_API=true` (and `MANAGEMENT_API=true`) on the server, one machine client, chosen as the platform on **/admin/organizations**, with the scopes `organizations:manage` and `organizations:accounts` (`ORGANIZATION_SCOPES`), gets `accounts.organizations`:
+
+```ts
+// id: the platform's own UUID for the customer, kept by the auth server; at most ten domains, no free mail.
+const org = await accounts.organizations.create({ id: customer.id, name: customer.name, domains: ["acme.com"] }, { actingUser });
+await accounts.organizations.verifyDomains(org.id, { actingUser }); // DNS: _next-identity.<domain>; setDomains to change them
+await accounts.organizations.settings(org.id, { requireSso: true, requireTwoFactor: true }, { actingUser });
+const { url, expiresAt } = await accounts.organizations.setupLink(org.id, { actingUser }); // for the company's IT admin
+```
+
+- Unlike the user requests above, these act at once, on the accounts at the organization's verified domains: `accounts`, `findAccount`, `signOut`, `disable`, `enable`, `resetTwoFactor`.
+- Every change takes `{ actingUser }`, sent as `X-Acting-User`: the operator who did it, for the server's history.
+- Refusals add `not_the_platform`, `exists`, `domain_taken` and `disabled_elsewhere`.
+- Sign-in links then pass `organization: id` (SKILL.md rule 7), so the page shows the company's name and its own sign-in first.
+
 ## Sessions in a store, and back-channel logout
 
 ```ts
