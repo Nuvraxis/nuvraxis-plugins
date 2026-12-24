@@ -5,15 +5,15 @@
 # Run:                       docker run --rm -p 3000:3000 __APP__
 
 # Node: exact version (matches .node-version) pinned by multi-arch index digest.
-ARG NODE_IMAGE=node:26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+ARG NODE_IMAGE=node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f
 
 # ---- base: Node + pnpm (standalone binary, checksum-verified; no npm, no Corepack) ----
 FROM ${NODE_IMAGE} AS base
 # Keep PNPM_VERSION equal to "packageManager" in package.json. The checksums are the
 # GitHub release assets pnpm-linux-{x64,arm64}-musl.tar.gz for that version.
-ARG PNPM_VERSION=12.14.0
-ARG PNPM_SHA256_AMD64=d7115e2f2791d79bf9e7e448609537595bb7787de1ef5292ce91ff3d1be2629e
-ARG PNPM_SHA256_ARM64=511a54809bdfd28270d30011d1697f582c8130d555b4fa0e2856b1a7534c98bf
+ARG PNPM_VERSION=12.30.1
+ARG PNPM_SHA256_AMD64=c59267a416546864ad3a7b9497c3d5b012114a7e944570524b15f71a407bd6ff
+ARG PNPM_SHA256_ARM64=b9fb727a2d2c80d114a078b6d9af53b64c789eced10dd948e632128b173cc95b
 ARG TARGETARCH
 RUN set -eux; \
     case "${TARGETARCH}" in \
