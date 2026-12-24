@@ -1,23 +1,24 @@
 ---
 name: biome
 description: >-
-  Biome 2.5 setup and rules for Nuvraxis monorepos — root biome.json with pinned $schema, VCS ignore, formatter settings, the recommended preset with a11y and the react/next domains, nursery policy, organize imports, overrides, nested per-package configs ("extends": "//"), biome check --write locally, biome ci in CI, VS Code settings, and migrating from ESLint/Prettier. Use when the repo has biome.json or biome.jsonc, @biomejs/biome in package.json, .eslintrc*/eslint.config.*/.prettierrc* to migrate, or when fixing lint and formatting errors.
+  Biome 2.6 setup and rules for Nuvraxis monorepos — root biome.json with pinned $schema, VCS ignore, Helm charts left to helm lint, formatter settings, the recommended preset with a11y and the react/next domains, nursery policy, organize imports, overrides, nested per-package configs ("extends": "//"), biome check --write locally, biome ci in CI, VS Code settings, and migrating from ESLint/Prettier. Use when the repo has biome.json or biome.jsonc, @biomejs/biome in package.json, .eslintrc*/eslint.config.*/.prettierrc* to migrate, or when fixing lint and formatting errors.
 when_to_use: >-
   "set up linting", "fix lint errors", "format the code", "remove eslint", "migrate from prettier", "biome says…", "ignore this rule", "configure biome for the monorepo".
 ---
 
 # Biome
 
-Biome is the only formatter and linter for JS, TS, JSX, JSON and CSS. SCSS is the exception: Biome 2.5 doesn't parse it, so stylelint handles `.scss` (see `scss-bem`). No ESLint, no Prettier.
+Biome is the only formatter and linter for JS, TS, JSX, JSON and CSS, and since 2.6 it also formats YAML and Markdown. SCSS is the exception: Biome 2.6 doesn't parse it, so stylelint handles `.scss` (see `scss-bem`). No ESLint, no Prettier.
 
 The template's root `biome.json` is the source of truth. A plugin hook runs `pnpm exec biome check --write <file>` after every file Claude edits, when a `biome.json` exists above it.
 
 ## Rules
 
 1. **One root `biome.json`, schema pinned to the installed version.**
-   `"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json"`, and `@biomejs/biome` pinned to the same version in the workspace catalog. A mismatched schema hides unknown or renamed options in the editor. When upgrading, run `pnpm exec biome migrate --write` and update both.
+   `"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json"`, and `@biomejs/biome` pinned to the same version in the workspace catalog. A mismatched schema hides unknown or renamed options in the editor. When upgrading, run `pnpm exec biome migrate --write` and update both.
 
 2. **Let git decide what's ignored: `vcs.useIgnoreFile: true`.** Then force-ignore build output with `!!` in `files.includes` (`!!**/.next`, `!!**/.turbo`, `!!**/dist`, `!!**/coverage`), which also stops Biome from scanning those folders. A single `!` excludes from processing but still indexes. `files.ignoreUnknown: true` keeps `.scss` and other unsupported files from being reported.
+   `!**/charts` keeps Biome out of the Helm charts. Their templates are Go templates (`{{ include … }}`), which no YAML parser reads, and Biome's YAML formatter would also strip the blank lines that separate `values.yaml`'s sections. `helm lint --strict` and kubeconform check the charts (`helm-nextjs`).
 
 3. **Formatter: 2 spaces, width 100, LF, double quotes, semicolons, trailing commas.** These are fixed for every repo so diffs don't fight over style. Don't add per-package formatter overrides.
 
@@ -65,8 +66,8 @@ The template's root `biome.json` is the source of truth. A plugin hook runs `pnp
 | File | Tool |
 |---|---|
 | `.scss` | stylelint (`scss-bem`) |
-| `.yaml` (workflows, Helm) | actionlint for workflows; `helm lint` + kubeconform for charts |
-| `.md` | nothing enforced |
+| `.yaml` | Biome formats it, and actionlint checks the workflows. Charts are excluded: `helm lint` + kubeconform |
+| `.md` | Biome formats it (tables aligned); nothing checks the prose |
 | Type errors | `tsc --noEmit` (`pnpm typecheck`) |
 
 ## Verify

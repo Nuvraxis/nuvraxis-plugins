@@ -15,7 +15,7 @@ The template's root `package.json`, `pnpm-workspace.yaml` and `turbo.json` are t
 ## Rules
 
 1. **Pin pnpm exactly in `packageManager`; no Corepack.**
-   `"packageManager": "pnpm@12.14.0"`. pnpm 12 reads it and downloads that version when a different one is running (`pmOnFail: download` is the default), and records it in the lockfile. Don't add `corepack enable` anywhere, don't install pnpm with npm. The Dockerfile's `PNPM_VERSION` and CI's `pnpm/action-setup` follow the same field; bump all three together.
+   `"packageManager": "pnpm@12.30.1"`. pnpm 12 reads it and downloads that version when a different one is running (`pmOnFail: download` is the default), and records it in the lockfile. Don't add `corepack enable` anywhere, don't install pnpm with npm. The Dockerfile's `PNPM_VERSION` and CI's `pnpm/action-setup` follow the same field; bump all three together.
 
 2. **All pnpm settings live in `pnpm-workspace.yaml`.** pnpm 11+ reads only auth and registry settings from `.npmrc`; everything else (`catalog`, `allowBuilds`, `minimumReleaseAge`, `audit`) goes in the workspace file. Environment overrides use `pnpm_config_*`, not `npm_config_*`.
 
@@ -23,8 +23,8 @@ The template's root `package.json`, `pnpm-workspace.yaml` and `turbo.json` are t
    ```yaml
    # pnpm-workspace.yaml
    catalog:
-     next: 16.5.0
-     valibot: 1.5.0
+     next: 16.5.3
+     valibot: 1.6.0
    ```
    ```json
    // apps/web/package.json
