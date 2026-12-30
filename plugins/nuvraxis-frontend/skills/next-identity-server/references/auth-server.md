@@ -11,7 +11,8 @@ Next-Identity Server is a Next.js 16 app with Better Auth, PostgreSQL 17 and Dri
 - Passkeys, with `PASSKEYS=true`: added on My profile, then used to sign in. They're tied to the host of `BETTER_AUTH_URL` (or `PASSKEY_RP_ID`, a parent domain), so that host can't change later without breaking every passkey.
 - Sign-in pages, profile and emails in English, Dutch and Tamil: admins turn languages on (`LOCALES`, **/admin/languages**), people pick one in a menu, and an app asks with `uiLocales`.
 - My profile: password, two-factor, passkeys, and every device signed in, with sign-out per device.
-- Admin pages: an overview, clients (apps), users (disable, sign out everywhere, roles, delete), companies' identity providers, trusted origins, languages, organizations, and requests from services.
+- Admin pages: an overview, clients (apps), users (disable, sign out everywhere, roles, delete), companies' identity providers, trusted origins, languages, organizations, and requests from services. Since 1.11, who has access to which app, and an activity log of sign-ins and admin changes, exported to Excel.
+- Directory sync since 1.12, with `SCIM=true`: an organization's Okta or Entra ID creates, changes and turns off its people's accounts over SCIM 2.0, and pushes its groups (see [apis-and-tokens.md](apis-and-tokens.md)).
 - OIDC: the code flow with PKCE (required on every sign-in), rotating refresh tokens (reuse revokes the family), consent, PAR, RP-initiated logout, back-channel logout, JWT access tokens per API, client credentials, token exchange, MCP client registration.
 - Defaults: ID and access tokens last 10 minutes, refresh tokens 30 days; rate limits on sign-in, sign-up, codes, tokens and email.
 
@@ -67,6 +68,7 @@ Each environment (local, main, production) is its own client with its own redire
 | `MCP_CLIENT_HOSTS`, `CLIENT_REGISTRATION` | MCP clients signing in (see [apis-and-tokens.md](apis-and-tokens.md)). |
 | `MANAGEMENT_API` | `true` for services that manage accounts. |
 | `ORGANIZATION_API` | `true`, with `MANAGEMENT_API`, for a platform whose customers are companies (see [apis-and-tokens.md](apis-and-tokens.md)). |
+| `SCIM`, `SCIM_TOKEN_SECRET` | `true` serves directory sync at `/api/auth/scim/v2`; needs `ORGANIZATION_API`. The secret is at least 32 random characters, not `BETTER_AUTH_SECRET`, and keys the stored token digests: changing it stops every directory's token. |
 | `PASSKEYS`, `PASSKEY_RP_ID` | `true` turns passkeys on. Choose the host before the first passkey is made. |
 | `LOCALES`, `DEFAULT_LOCALE` | The languages people may see (`en`, `nl`, `ta`) and the default; English only unless set. What an app's `uiLocales` can pick from. |
 

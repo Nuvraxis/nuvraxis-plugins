@@ -192,6 +192,20 @@ const { url, expiresAt } = await accounts.organizations.setupLink(org.id, { acti
 - Refusals add `not_the_platform`, `exists`, `domain_taken` and `disabled_elsewhere`.
 - Sign-in links then pass `organization: id` (SKILL.md rule 7), so the page shows the company's name and its own sign-in first.
 
+#### Directory sync (SCIM)
+
+With `SCIM=true` on the server, a company's Okta or Entra ID keeps its people's accounts in step over SCIM 2.0, at `/api/auth/scim/v2` with a token of the organization's own. The platform needs `organizations:directory` (`ORGANIZATION_SCOPES.directory`) for the token, and `organizations:accounts` for the groups:
+
+```ts
+const { url } = await accounts.organizations.setupLink(org.id, { actingUser, directorySync: true }); // the IT admin makes the token there
+const { token } = await accounts.organizations.directoryToken(org.id, { actingUser }); // or the platform makes it: shown once, replaces the last
+const { groups } = await accounts.organizations.groups(org.id); // 50 a page; groupMembers(id, groupId), accountGroups(id, userId)
+```
+
+- One token per organization, valid for a year, stored only as a digest. `directory(id)` shows the SCIM URL and the token in force; `revokeDirectoryToken` ends it.
+- A directory reaches only accounts at the organization's verified domains, never an admin's. Turning someone off disables the account, ends their sessions with back-channel logout and revokes their apps' tokens, so apps need `backchannelLogoutUri` (below).
+- The server never turns a group into a role. The app maps groups to its own roles, in its own tables (SKILL.md rule 6).
+
 ## Sessions in a store, and back-channel logout
 
 ```ts
