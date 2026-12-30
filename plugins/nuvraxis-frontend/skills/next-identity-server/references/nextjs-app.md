@@ -8,7 +8,7 @@ In `pnpm-workspace.yaml`'s `catalog:`, then in the app:
 
 ```yaml
 catalog:
-  nextidp: 0.8.0
+  nextidp: 0.9.2
 ```
 
 ```json
@@ -231,6 +231,8 @@ For development, put them in `apps/<app>/.env.local` (ignored by git; Next reads
 | Every page answers 500, `/api/health` is fine; the log says `nextidp is misconfigured` | A missing or wrong `IDP_*`, or an http URL in production. The message names each one. |
 | `/auth/login` answers 503; the log says `discovery_failed` or `pushed_authorization_failed` | The app can't reach the issuer, or the client isn't registered / the secret is wrong. |
 | The sign-in comes back with `?error=token_failed` | The redirect URI or the secret doesn't match the registration. |
+| `?error=state_mismatch` on every sign-in after one was left unfinished | nextidp before 0.9.1, which keeps the old flow cookie: update it. |
+| A person signed out on the auth server, or turned off by their company's directory, stays signed in to the app | nextidp before 0.9.2 loses the session's `sid` when a refreshed ID token leaves it out, so back-channel logout can't find it: update it, and check `backchannelLogoutUri` on the client. |
 | `session.user.name` and `email` are empty | `userinfo: true` is missing. |
 | "Sign out everywhere" does nothing; the console shows a `form-action` violation | The issuer's origin isn't in `form-action`. |
 | The person lands on the auth server's "Logged out" page instead of the app | The app's home isn't in the client's `postLogoutRedirectUris`. |

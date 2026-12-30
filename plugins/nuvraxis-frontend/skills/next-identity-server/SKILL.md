@@ -10,7 +10,7 @@ when_to_use: >-
 
 Every Nuvraxis app signs people in through [Next-Identity Server](https://github.com/sajanv88/next-identity-server): OpenID Connect and OAuth 2.0 on our own domain and database, with sign-up, two-factor, social sign-in, consent, admin pages and API tokens. People have one account for every app. The app is an OIDC client, and the [`nextidp`](https://www.npmjs.com/package/nextidp) SDK does its side in one call: the code flow with PKCE, the ID token's checks, an encrypted session cookie, refreshing tokens, and signing out.
 
-Baseline: nextidp 0.8.0 (Node 24 or later; `pushedAuthorization` since 0.3.0, `nextidp/management` since 0.5.0, `loginHint` since 0.6.0, `uiLocales` since 0.7.0, `organization`, `prompt: "create"` and the organization API since 0.8.0), Next-Identity Server 1.10. Read the app's installed `nextidp` version before using a setting.
+Baseline: nextidp 0.8.0 (Node 24 or later; `pushedAuthorization` since 0.3.0, `nextidp/management` since 0.5.0, `loginHint` since 0.6.0, `uiLocales` since 0.7.0, `organization`, `prompt: "create"` and the organization API since 0.8.0, directory sync and its groups since 0.9.0), Next-Identity Server 1.12. Read the app's installed `nextidp` version before using a setting.
 
 The wiring for a Next.js app, file by file: [references/nextjs-app.md](references/nextjs-app.md). APIs, service tokens, MCP servers and account management: [references/apis-and-tokens.md](references/apis-and-tokens.md). Registering apps, the server's settings and running it locally: [references/auth-server.md](references/auth-server.md).
 
